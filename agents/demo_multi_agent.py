@@ -13,8 +13,8 @@ from agents.content_utils import extract_text_content
 def run_multi_agent(question: str):
     """Run the multi-agent workflow, log trajectory, and print output."""
     load_dotenv()
-    if not os.getenv("GEMINI_API_KEY"):
-        print("GEMINI_API_KEY is not configured. Add it to .env before running the agent.")
+    if not os.getenv("GROQ_API_KEY"):
+        print("GROQ_API_KEY is not configured. Add it to .env before running the agent.")
         return
         
     print("-" * 50)

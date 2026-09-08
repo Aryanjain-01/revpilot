@@ -8,14 +8,16 @@ from .tools_wrapper import (
     compare_period_revenue,
     compare_period_profit,
     get_product_performance,
-    compare_product_performance_between_periods
+    compare_product_performance_between_periods,
+    get_top_products
 )
 
 SALES_TOOLS = [
     compare_period_revenue,
     compare_period_profit,
     get_product_performance,
-    compare_product_performance_between_periods
+    compare_product_performance_between_periods,
+    get_top_products
 ]
 
 SALES_PROMPT = """You are RevPilot's Sales Investigator.

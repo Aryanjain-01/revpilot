@@ -1,3 +1,4 @@
+from langgraph.checkpoint.memory import MemorySaver
 import os
 from typing import List, Literal
 from agents.llm import get_llm
@@ -152,8 +153,10 @@ def create_multi_agent_graph():
     workflow.add_edge("customer", "verifier")
     workflow.add_edge("verifier", "decision_agent")
     workflow.add_edge("decision_agent", "synthesis")
-    
+
     # Synthesis ends the graph
     workflow.add_edge("synthesis", END)
-    
-    return workflow.compile()
+
+    memory = MemorySaver()
+    return workflow.compile(checkpointer=memory)
+

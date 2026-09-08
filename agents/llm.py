@@ -120,21 +120,19 @@ def get_llm():
     if demo_mode:
         return DemoLLM()
     
-    # Normal mode: Use real Gemini API
-    from langchain_google_genai import ChatGoogleGenerativeAI
+    # Normal mode: Use real Groq API
+    from langchain_groq import ChatGroq
     
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise ValueError("GEMINI_API_KEY is not configured. Set GEMINI_API_KEY or use DEMO_MODE=true.")
+        raise ValueError("GROQ_API_KEY is not configured. Set GROQ_API_KEY or use DEMO_MODE=true.")
         
-    model_name = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+    model_name = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
     
-    # LangChain's ChatGoogleGenerativeAI with Gemini 3.6 Flash
-    # disable_streaming=True and max_tokens=8192 prevent prefilling errors
-    llm = ChatGoogleGenerativeAI(
+    # LangChain's ChatGroq
+    llm = ChatGroq(
         model=model_name,
-        google_api_key=api_key,
-        disable_streaming=True,
+        groq_api_key=api_key,
         max_tokens=8192
     )
     

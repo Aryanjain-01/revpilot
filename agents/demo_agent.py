@@ -16,8 +16,8 @@ def run_agent(question: str):
     
     # Ensure environment variables are loaded
     load_dotenv()
-    if not os.getenv("GEMINI_API_KEY"):
-        print("GEMINI_API_KEY is not configured. Add it to .env before running the agent.")
+    if not os.getenv("GROQ_API_KEY"):
+        print("GROQ_API_KEY is not configured. Add it to .env before running the agent.")
         return
         
     print("-" * 50)

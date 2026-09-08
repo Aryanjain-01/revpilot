@@ -97,10 +97,10 @@ def test_reversed_period_comparison_uses_cached_result(monkeypatch):
 
 def test_agent_graph_construction():
     """Test that the LangGraph compiles successfully."""
-    # Requires setting a dummy Gemini key if not present just for compilation.
-    original_key = os.environ.get("GEMINI_API_KEY")
+    # Requires setting a dummy Groq key if not present just for compilation.
+    original_key = os.environ.get("GROQ_API_KEY")
     if not original_key:
-        os.environ["GEMINI_API_KEY"] = "fake-key-for-testing"
+        os.environ["GROQ_API_KEY"] = "fake-key-for-testing"
         
     try:
         app = create_agent_graph()
@@ -108,10 +108,10 @@ def test_agent_graph_construction():
         assert hasattr(app, "invoke")
     finally:
         # Restore environment
-        if not original_key and "GEMINI_API_KEY" in os.environ:
-            del os.environ["GEMINI_API_KEY"]
+        if not original_key and "GROQ_API_KEY" in os.environ:
+            del os.environ["GROQ_API_KEY"]
 
-@pytest.mark.skipif(not os.getenv("GEMINI_API_KEY"), reason="Requires GEMINI_API_KEY")
+@pytest.mark.skipif(not os.getenv("GROQ_API_KEY"), reason="Requires GROQ_API_KEY")
 def test_full_agent_execution():
     """
     Integration test for the full agent workflow. 

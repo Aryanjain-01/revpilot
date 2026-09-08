@@ -212,14 +212,14 @@ def test_decision_node_low_confidence_without_verification_results():
 
 def test_multi_agent_graph_construction():
     """Test that the LangGraph compiles successfully for multi-agent setup."""
-    original_key = os.environ.get("GEMINI_API_KEY")
+    original_key = os.environ.get("GROQ_API_KEY")
     if not original_key:
-        os.environ["GEMINI_API_KEY"] = "fake-key-for-testing"
+        os.environ["GROQ_API_KEY"] = "fake-key-for-testing"
         
     try:
         app = create_multi_agent_graph()
         assert app is not None
         assert hasattr(app, "invoke")
     finally:
-        if not original_key and "GEMINI_API_KEY" in os.environ:
-            del os.environ["GEMINI_API_KEY"]
+        if not original_key and "GROQ_API_KEY" in os.environ:
+            del os.environ["GROQ_API_KEY"]

@@ -80,6 +80,11 @@ def get_product_performance(product_id: str) -> dict:
     return AVAILABLE_TOOLS['get_product_performance'](product_id)
 
 @tool
+def get_top_products(by: str = 'revenue', top_n: int = 10) -> list:
+    """Get the top N products by either 'revenue', 'profit', or 'quantity'."""
+    return AVAILABLE_TOOLS['get_top_products'](by, top_n)
+
+@tool
 def compare_product_performance_between_periods(start_date: str, end_date: str, comparison_start_date: str, comparison_end_date: str) -> list:
     """Compare product performance (revenue, volume) between two periods."""
     return AVAILABLE_TOOLS['compare_product_performance_between_periods'](start_date, end_date, comparison_start_date, comparison_end_date)
