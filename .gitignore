@@ -61,3 +61,8 @@ logs/
 
 # Hidden evaluation ground truth
 data/ground_truth/
+
+# Local operator credentials and repository backup
+/sign-in-token.txt
+/dashboard-sign-in.txt
+/revpilot.zip
