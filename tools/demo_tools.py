@@ -10,7 +10,7 @@ def print_result(title, result):
     print(json.dumps(result, indent=2))
 
 def main():
-    print("Running RevPilot Data Tools Demo...")
+    print("Running LedgerHeart Data Tools Demo...")
     
     # 1. Calculate total revenue
     rev = AVAILABLE_TOOLS['calculate_total_revenue']()

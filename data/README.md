@@ -1,6 +1,6 @@
-# RevPilot Data Environment
+# LedgerHeart Data Environment
 
-This directory contains synthetic business data and evaluation ground truth for testing the RevPilot multi-agent system.
+This directory contains synthetic business data and evaluation ground truth for testing the LedgerHeart multi-agent system.
 
 ## 1. Available Datasets
 

@@ -12,6 +12,7 @@ from .customer_agent import customer_node
 from .verifier_agent import verifier_node
 from .decision_agent import decision_node
 from .content_utils import extract_text_content
+from tools.data_loader import current_window
 
 class InvestigationPlan(BaseModel):
     selected_agents: List[Literal["sales", "inventory", "customer"]] = Field(
@@ -19,7 +20,7 @@ class InvestigationPlan(BaseModel):
     )
     reason: str = Field(description="Why these specific agents were selected.")
 
-ORCHESTRATOR_PROMPT = """You are the RevPilot Orchestrator.
+ORCHESTRATOR_PROMPT = """You are the LedgerHeart Orchestrator.
 Your job is to analyze the user's business question and decide which specialist agents need to investigate.
 You do not perform the analysis yourself. You are the manager.
 
@@ -75,7 +76,7 @@ You also receive an Evidence Verifier report that audited important claims again
 You also receive a lightweight Decision Agent report based only on verified evidence.
 
 Your job:
-1. Prioritize VERIFIED evidence over unverified specialist statements.
+1. Only state financial findings classified SUPPORTED by the verifier. Cite their dated tool evidence. Respond in the language of the current question.
 2. Use the Decision Agent report as guidance, but do not overstate it.
 3. Summarize the findings.
 4. Identify possible root causes only when supported by verified evidence.
@@ -113,6 +114,17 @@ def synthesis_node(state: MultiAgentState):
     if not any([state.get("sales_findings"), state.get("inventory_findings"), state.get("customer_findings")]):
         content += "No findings were produced by the specialists."
         
+    if current_window():
+        # Scoped answers must not reintroduce an unaudited specialist hypothesis.
+        supported = [claim for claim in state.get("verification_results", {}).get("verified_claims", [])
+                     if claim.get("classification") == "SUPPORTED" and claim.get("evidence")]
+        if not supported:
+            return {"final_answer": ""}
+        content = (f"Question and reporting context: {state['user_question']}\n"
+                   f"Verified evidence: {supported}\n"
+                   "Base every finding exclusively on the verified evidence. Explain limitations and "
+                   "suggest read-only next steps. Follow the current question's language.")
+
     messages = [
         SystemMessage(content=SYNTHESIS_PROMPT),
         HumanMessage(content=content)

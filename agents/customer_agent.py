@@ -14,7 +14,7 @@ CUSTOMER_TOOLS = [
     identify_declining_customers
 ]
 
-CUSTOMER_PROMPT = """You are RevPilot's Customer Investigator.
+CUSTOMER_PROMPT = """You are LedgerHeart's Customer Investigator.
 
 Your job is to investigate whether customer behavior could explain the business change.
 Investigate customer revenue, activity, churn, segments, etc.

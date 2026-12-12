@@ -1,4 +1,5 @@
 from langchain_core.tools import tool
+from tools.data_loader import current_window, data_version, require_demo_source
 from tools.registry import AVAILABLE_TOOLS
 
 _COMPARISON_CACHE = {}
@@ -14,7 +15,7 @@ def _invert_period_comparison(result: dict, metric_name: str) -> dict:
     current_value = result[current_value_key]
     previous_value = result[previous_value_key]
     absolute_change = round(previous_value - current_value, 2)
-    percentage_change = round((absolute_change / current_value * 100) if current_value else 0, 2)
+    percentage_change = round(absolute_change / current_value * 100, 2) if current_value else None
 
     return {
         "current_period": result["comparison_period"],
@@ -34,11 +35,14 @@ def _run_cached_period_comparison(
     comparison_start_date: str,
     comparison_end_date: str,
 ) -> dict:
-    key = _comparison_key(tool_name, start_date, end_date, comparison_start_date, comparison_end_date)
+    require_demo_source()
+    if current_window():
+        return AVAILABLE_TOOLS[tool_name](start_date, end_date, comparison_start_date, comparison_end_date)
+    key = (data_version(),) + _comparison_key(tool_name, start_date, end_date, comparison_start_date, comparison_end_date)
     if key in _COMPARISON_CACHE:
         return _COMPARISON_CACHE[key]
 
-    reverse_key = _comparison_key(tool_name, comparison_start_date, comparison_end_date, start_date, end_date)
+    reverse_key = (data_version(),) + _comparison_key(tool_name, comparison_start_date, comparison_end_date, start_date, end_date)
     if reverse_key in _COMPARISON_CACHE:
         result = _invert_period_comparison(_COMPARISON_CACHE[reverse_key], metric_name)
         _COMPARISON_CACHE[key] = result

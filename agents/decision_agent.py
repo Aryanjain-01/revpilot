@@ -22,7 +22,7 @@ class DecisionReport(BaseModel):
     )
 
 
-DECISION_PROMPT = """You are RevPilot's lightweight Decision Agent.
+DECISION_PROMPT = """You are LedgerHeart's lightweight Decision Agent.
 
 You receive ONLY the Evidence Verifier results. Do not use specialist findings, raw data, hidden labels, ground_truth data, or evaluation_cases.json.
 

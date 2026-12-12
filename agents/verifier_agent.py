@@ -65,7 +65,7 @@ VERIFIER_TOOLS = [
     compare_product_performance_between_periods,
 ]
 
-VERIFIER_PROMPT = """You are RevPilot's Evidence Verifier.
+VERIFIER_PROMPT = """You are LedgerHeart's Evidence Verifier.
 
 Your job is to audit important claims made by specialist agents against deterministic business tools.
 Use tools when a claim includes numbers, dates, products, customers, stockouts, returns, revenue, or profit.
@@ -81,7 +81,8 @@ Rules:
 2. Do not accept causal claims from correlation alone.
 3. Reject or downgrade claims that say something caused something else unless deterministic evidence supports causation.
 4. Preserve uncertainty clearly.
-5. Return structured verification results only.
+5. Return JSON with summary, verified_claims and unsupported_causal_claims. Each verified_claims entry
+must include claim, source_agent, classification, evidence and verifier_notes. Include tool, dates and values in evidence.
 """
 
 
@@ -149,8 +150,11 @@ def verifier_node(state: MultiAgentState):
             last_message = response["messages"][-1] if response["messages"] else None
             if last_message and hasattr(last_message, 'content'):
                 try:
-                    report = VerificationReport.model_validate_json(last_message.content)
-                except:
+                    text = extract_text_content(last_message.content).strip()
+                    if text.startswith("```") and text.endswith("```"):
+                        text = text.partition("\n")[2][:-3].strip()
+                    report = VerificationReport.model_validate_json(text)
+                except ValueError:
                     pass
 
         if isinstance(report, VerificationReport):

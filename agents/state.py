@@ -2,6 +2,10 @@ import operator
 from typing import Annotated, Sequence, TypedDict, List
 from langchain_core.messages import BaseMessage
 
+def merge_errors(left: dict, right: dict) -> dict:
+    return {**left, **right}
+
+
 class AgentState(TypedDict):
     """
     The state of the RevPilot Analyst Agent (Single Agent - Step 4).
@@ -38,7 +42,7 @@ class MultiAgentState(TypedDict):
     customer_findings: dict
     
     # A dictionary of errors encountered by any of the agents
-    agent_errors: dict
+    agent_errors: Annotated[dict, merge_errors]
 
     # Structured verifier audit of specialist claims
     verification_results: dict

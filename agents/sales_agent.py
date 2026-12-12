@@ -20,7 +20,7 @@ SALES_TOOLS = [
     get_top_products
 ]
 
-SALES_PROMPT = """You are RevPilot's Sales Investigator.
+SALES_PROMPT = """You are LedgerHeart's Sales Investigator.
 
 Your job is to investigate sales-related evidence.
 Do not make unsupported causal claims.

@@ -1,9 +1,9 @@
-# RevPilot Agents
+# LedgerHeart Agents
 
 This directory contains the AI Agent implementations. We currently support a **Single Agent System** (Step 4), a **Multi-Agent Orchestrator** (Step 5), and an **Evidence Verifier** (Step 6).
 
 ## 1. What was a Single-Agent System?
-In Step 4, we built a single agent named "RevPilot Analyst." It had access to *all* tools and was responsible for investigating the question, running tools, and writing the final answer. While simple, a single agent can become overwhelmed or confused when given too many tools (e.g. 50+ tools) and complex multi-step problems.
+In Step 4, we built a single agent named "LedgerHeart Analyst." It had access to *all* tools and was responsible for investigating the question, running tools, and writing the final answer. While simple, a single agent can become overwhelmed or confused when given too many tools (e.g. 50+ tools) and complex multi-step problems.
 
 ## 2. Why are we introducing Multiple Agents?
 Because business problems (like "Why did revenue drop?") have multiple potential causes—sales volume, inventory shortages, customer churn, etc. By creating multiple agents, we allow each one to focus solely on its area of expertise without getting confused by unrelated tools. 

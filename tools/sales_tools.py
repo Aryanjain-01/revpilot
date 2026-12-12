@@ -78,7 +78,7 @@ def compare_period_revenue(start_date: str, end_date: str, comparison_start_date
     prev_rev = calculate_total_revenue(comparison_start_date, comparison_end_date)
     
     change = current_rev - prev_rev
-    pct_change = (change / prev_rev * 100) if prev_rev != 0 else 0
+    pct_change = (change / prev_rev * 100) if prev_rev != 0 else None
     
     return {
         "current_period": f"{start_date} to {end_date}",
@@ -86,7 +86,7 @@ def compare_period_revenue(start_date: str, end_date: str, comparison_start_date
         "current_revenue": current_rev,
         "previous_revenue": prev_rev,
         "absolute_change": round(change, 2),
-        "percentage_change": round(pct_change, 2)
+        "percentage_change": round(pct_change, 2) if pct_change is not None else None
     }
 
 def compare_period_profit(start_date: str, end_date: str, comparison_start_date: str, comparison_end_date: str) -> Dict[str, Any]:
@@ -95,7 +95,7 @@ def compare_period_profit(start_date: str, end_date: str, comparison_start_date:
     prev_profit = calculate_total_profit(comparison_start_date, comparison_end_date)
     
     change = current_profit - prev_profit
-    pct_change = (change / prev_profit * 100) if prev_profit != 0 else 0
+    pct_change = (change / prev_profit * 100) if prev_profit != 0 else None
     
     return {
         "current_period": f"{start_date} to {end_date}",
@@ -103,5 +103,5 @@ def compare_period_profit(start_date: str, end_date: str, comparison_start_date:
         "current_profit": current_profit,
         "previous_profit": prev_profit,
         "absolute_change": round(change, 2),
-        "percentage_change": round(pct_change, 2)
+        "percentage_change": round(pct_change, 2) if pct_change is not None else None
     }

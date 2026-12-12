@@ -14,7 +14,7 @@ INVENTORY_TOOLS = [
     identify_products_with_high_stockout_frequency
 ]
 
-INVENTORY_PROMPT = """You are RevPilot's Inventory Investigator.
+INVENTORY_PROMPT = """You are LedgerHeart's Inventory Investigator.
 
 Your job is to investigate whether inventory constraints could explain the observed business change.
 Use deterministic tools for all numerical calculations.
