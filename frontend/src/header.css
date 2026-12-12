@@ -1,0 +1,48 @@
+.global-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  --header-row: 53px;
+}
+html { scroll-padding-top: 64px; }
+.header-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  color: var(--primary-hover);
+  background: transparent;
+}
+.header-button svg { width: 18px; height: 18px; }
+.header-button:hover, .header-search li :is(a,button):hover { background: var(--surface-muted); }
+.header-actions, .header-filters, .search-heading { display: flex; align-items: center; gap: var(--space-1); }
+.header-filters { margin-left: auto; }
+.header-filters select { font-size: 12px; }
+.header-filters .workspace-picker { margin: 0; }
+.header-popover, .header-search { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); box-shadow: var(--shadow); }
+.header-popover { position: fixed; inset: var(--header-row) var(--space-3) auto auto; margin: 0; padding: var(--space-4); min-width: 200px; }
+.header-popover h2, .search-heading h2 { font-size: 16px; }
+.header-popover p, .header-popover button { margin: var(--space-2) 0 0; font-size: 13px; }
+.header-popover button:disabled { display: block; background: var(--background); border: 1px solid var(--border); color: var(--text-secondary); padding: var(--space-2); cursor: default; }
+.header-search { width: min(460px, 92vw); max-height: 75dvh; padding: 0; }
+.header-search > div { padding: var(--space-4); }
+.header-search::backdrop { background: var(--scrim); }
+.search-heading { justify-content: space-between; }
+.header-search input { width: 100%; margin-block: var(--space-2); }
+.header-search ul { list-style: none; padding: 0; margin: 0; }
+.header-search li :is(a, button) { display: block; padding: var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; text-align: left; width: 100%; font: inherit; }
+@media (max-width: 760px) {
+  .global-header { flex-wrap: wrap; padding: var(--space-1) var(--space-2); gap: var(--space-1); --header-row: 86px; }
+  .header-filters { order: 1; width: 100%; margin: 0; }
+  .header-actions { margin-left: auto; gap: 0; }
+  .header-actions .header-button { width: 30px; }
+  html { scroll-padding-top: 94px; }
+}

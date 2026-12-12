@@ -1,0 +1,50 @@
+:root {
+  --primary: #0F766E;
+  --primary-hover: #115E59;
+  --secondary: #2CB5AC;
+  --accent: #87C5C7;
+  --ice-blue: #B8D8E3;
+  --background: #F4F8F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E8F3F2;
+  --text: #163D46;
+  --text-secondary: #64748B;
+  --border: #DFE9E8;
+  --success: #15803D;
+  --warning: #B45309;
+  --error: #DC2626;
+
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-number: "Geist Mono", ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-badge: 999px;
+  --focus-ring: 2px solid var(--primary);
+  --shadow: 0 2px 8px color-mix(in srgb, var(--text) 10%, transparent);
+  --scrim: color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+:where(button, input, textarea, select) { font: inherit; color: inherit; }
+:where(button, input, textarea, select) { border-radius: var(--radius-control); }
+:where(input, textarea, select) {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--text-secondary);
+  background: var(--surface);
+}
+:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+:where(h1, h2, h3, h4, h5, h6), .brand { font-family: var(--font-heading); }
+table { border-collapse: collapse; background: var(--surface); }
+th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); text-align: start; }
+th { background: var(--surface-muted); }
+td[data-numeric], .metric-value, .movement, .trend-tooltip b {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,31 @@
+.trend-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  scroll-margin-top: var(--space-4);
+}
+.trend-heading { display:flex; align-items:start; justify-content:space-between; gap:var(--space-3); flex-wrap:wrap; }
+.trend-heading h2 { margin:0; font-size:18px; letter-spacing:-.045em; line-height:1.35; font-weight:640; }
+.trend-heading p { margin:var(--space-1) 0 0; font-size:12px; line-height:1.5; color:var(--text-secondary); }
+.trend-switch { display:inline-flex; padding:var(--space-1); border:1px solid var(--border); border-radius:var(--radius-control); background:var(--surface-muted); }
+.trend-switch button { font:inherit; font-size:11px; line-height:1.5; font-weight:550; color:var(--text-secondary); border:0; border-radius:var(--radius-control); background:transparent; padding:var(--space-1) var(--space-2); cursor:pointer; }
+.trend-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
+.trend-switch button:hover { color:var(--primary-hover); }
+.trend-switch button:focus-visible,.trend-viewport:focus-visible { outline:var(--focus-ring); outline-offset:3px; }
+.trend-key { display:flex; align-items:center; gap:var(--space-4); margin:var(--space-4) 0 var(--space-2); color:var(--text); font-size:11px; line-height:1.2; }
+.trend-key span { display:flex; align-items:center; gap:var(--space-1); }
+.trend-key span::before { content:''; width:16px; border-top:3px solid var(--primary); }
+.trend-key span + span::before { border-top:2px dashed var(--primary-hover); }
+.trend-viewport { position:relative; width:100%; min-width:0; height:185px; cursor:crosshair; }
+.trend-viewport svg { display:block; overflow:visible; }
+.trend-viewport svg text { font:10px var(--font-number); fill:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.trend-tooltip { position:absolute; top:6px; box-sizing:border-box; width:176px; max-width:100%; padding:var(--space-2) var(--space-3); border-radius:var(--radius-control); background:var(--text); color:var(--surface); pointer-events:none; box-shadow:var(--shadow); font-size:11px; line-height:1.5; }
+.trend-tooltip strong { display:block; margin-bottom:var(--space-1); font-size:12px; }
+.trend-tooltip span {display:flex; justify-content:space-between; gap:var(--space-2); color:var(--ice-blue);}
+.trend-tooltip b {font-weight:550; color:var(--surface); font-variant-numeric:tabular-nums;}
+.trend-empty { height:100%; display:grid; place-items:center; color:var(--text-secondary); font-size:13px; }
+@media(max-width:560px) { .trend-panel {padding:var(--space-4) var(--space-3) var(--space-3);} .trend-heading {gap:var(--space-2);} .trend-switch button {padding:var(--space-1) var(--space-1);} }

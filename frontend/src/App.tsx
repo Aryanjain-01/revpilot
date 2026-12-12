@@ -1,170 +1,114 @@
-import React, { useState, useRef, useEffect } from 'react';
-import ReactMarkdown from 'react-markdown';
-import { Send, Bot, User, BarChart2, Activity } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Activity, Database, X } from 'lucide-react'
+import FinancialHome from './FinancialHome'
+import { useFinancialHome } from './useFinancialHome'
+import GlobalHeader from './GlobalHeader'
+import { useWorkspaceFilters, type WorkspaceFilters } from './workspace'
+import Sidebar from './Sidebar'
+import { useSidebar } from './useSidebar'
+import { sectionOrder, type SectionId } from './navigation'
+import HomeIntelligence from './HomeIntelligence'
 
-interface Message {
-  id: string;
-  role: 'user' | 'agent';
-  content: string;
+const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
+type Month = { month: string; revenue: number; profit: number; orders: number }
+type Overview = {
+  mode: 'demo' | 'live'; start_date: string | null; end_date: string | null; revenue: number
+  profit: number; margin_pct: number | null; orders: number; monthly: Month[]
+  categories: {category: string; revenue: number}[]
+}
+function dateRange(data: Overview | null) {
+  if (!data?.start_date || !data.end_date) return 'Reporting period'
+  const format = (s: string, showYear: boolean) => new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: showYear ? 'numeric' : undefined })
+  return format(data.start_date, data.start_date.slice(0,4) !== data.end_date.slice(0,4)) + ' – ' + format(data.end_date, true)
 }
 
-function App() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      role: 'agent',
-      content: 'Hello! I am RevPilot, your AI business analyst. Ask me questions about revenue, profit, inventory, or customer metrics, and I will dispatch specialized agents to investigate.'
-    }
-  ]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+type CompanyContext = {
+  filters: WorkspaceFilters; name: string; role: string; years: number[]
+  period?: { start: string; end: string; locked: boolean }
+  status: string; retry?: () => void; logout: () => void
+}
+export default function App({ company, onSignIn }: { company?: CompanyContext; onSignIn?: () => void }) {
+  const [data, setData] = useState<Overview | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [active, setActive] = useState<SectionId>('overview')
+  const sidebar = useSidebar()
+  const { setDrawerOpen } = sidebar
+  const guestFilters = useWorkspaceFilters(data?.end_date)
+  const filters = company?.filters ?? guestFilters
+  const signedIn = !!company
+  const [quarter, setQuarter] = useState(0)
+  const report = useFinancialHome(apiBase, filters.workspace, filters.year, quarter, !signedIn && (!!data || failed))
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null)
+  const guide = useRef<HTMLDialogElement>(null)
+  const closeMenu = useCallback(() => setDrawerOpen(false), [setDrawerOpen])
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: input.trim()
-    };
-
-    setMessages(prev => [...prev, userMessage]);
-    setInput('');
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Connect to the FastAPI backend running on port 8000
-      const response = await fetch('http://localhost:8000/query', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ question: userMessage.content }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || 'Failed to fetch response');
+    if (signedIn) return
+    const abort = new AbortController()
+    fetch(import.meta.env.VITE_HOSTED_DEMO === 'true' ? './overview.json' : apiBase + '/overview', { signal: abort.signal }).then(async r => {
+      if (!r.ok) throw new Error('Overview unavailable')
+      return await r.json() as Overview
+    }).then(d => { if (!abort.signal.aborted) { setData(d); setLoadedAt(new Date()) } })
+      .catch(() => { if (!abort.signal.aborted) setFailed(true) })
+    return () => abort.abort()
+  }, [attempt, signedIn])
+  useEffect(() => {
+    const update = () => {
+      const target = sectionOrder.find(id => '#' + id === window.location.hash)
+      const bounds = target && document.getElementById(target)?.getBoundingClientRect()
+      if (target && bounds && bounds.top >= -1 && bounds.top < window.innerHeight) {
+        setActive(target)
+        return
       }
-
-      if (data.execution_success) {
-        setMessages(prev => [...prev, {
-          id: (Date.now() + 1).toString(),
-          role: 'agent',
-          content: data.synthesis_result
-        }]);
-      } else {
-        const errorMsg = data.errors?.workflow || 'An unknown error occurred during workflow execution.';
-        setError(`Agent Workflow Error: ${errorMsg}`);
-      }
-
-    } catch (err: any) {
-      setError(err.message || 'Failed to connect to the RevPilot API. Make sure the backend is running.');
-    } finally {
-      setIsLoading(false);
+      const current = sectionOrder.filter(id => {
+        const rect = document.getElementById(id)?.getBoundingClientRect()
+        return rect && rect.top <= window.innerHeight * .42
+      }).at(-1)
+      if (current) setActive(current)
     }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit(e as unknown as React.FormEvent);
-    }
-  };
-
-  return (
-    <div className="app-container">
-      {/* Sidebar */}
-      <div className="sidebar glass">
-        <div className="logo-container">
-          <BarChart2 color="#3b82f6" size={28} />
-          RevPilot
-        </div>
-        <div style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-          <p style={{ marginBottom: '16px' }}>
-            Powered by LangGraph multi-agent orchestration.
-          </p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981' }}>
-            <Activity size={16} />
-            Backend Connected
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="main-content">
-        <div className="chat-container">
-          {messages.map((msg) => (
-            <div key={msg.id} className={`message ${msg.role}`}>
-              <div className="avatar">
-                {msg.role === 'user' ? <User size={20} color="#fff" /> : <Bot size={20} color="#fff" />}
-              </div>
-              <div className="message-bubble glass">
-                {msg.role === 'agent' ? (
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
-                ) : (
-                  msg.content
-                )}
-              </div>
-            </div>
-          ))}
-          
-          {isLoading && (
-            <div className="message agent">
-              <div className="avatar">
-                <Bot size={20} color="#fff" />
-              </div>
-              <div className="message-bubble glass" style={{ display: 'flex', alignItems: 'center', minHeight: '48px' }}>
-                <div className="typing-indicator">
-                  <div className="typing-dot"></div>
-                  <div className="typing-dot"></div>
-                  <div className="typing-dot"></div>
-                </div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Area */}
-        <div className="input-container">
-          {error && <div className="error-msg" style={{ marginBottom: '12px' }}>{error}</div>}
-          <form className="input-box glass" onSubmit={handleSubmit}>
-            <textarea
-              className="input-field"
-              placeholder="Ask about revenue changes, profit margins, or inventory..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              rows={1}
-              style={{ minHeight: '24px' }}
-            />
-            <button 
-              type="submit" 
-              className="send-btn"
-              disabled={!input.trim() || isLoading}
-            >
-              <Send size={20} />
-            </button>
-          </form>
-        </div>
-      </div>
+    window.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => window.removeEventListener('scroll', update)
+  }, [data])
+  const navigate = (id: SectionId) => { setActive(id); closeMenu() }
+  const showGuide = () => { closeMenu(); guide.current?.showModal() }
+  const monthly = data?.monthly || []
+  const mix = report.data?.categories ?? []
+  const sourceFiles = [
+    ['Sales', 'sales.csv', 'Order dates, quantities, revenue, cost and profit.'],
+    ['Products', 'products.csv', 'Product names, categories and prices.'],
+    ['Inventory', 'inventory.csv', 'Daily stock levels and stockout records.'],
+    ['Customers', 'customers.csv', 'Customer segments and regions.'],
+    ['Returns', 'returns.csv', 'Returned quantities and reasons.'],
+  ]
+  return <div className="shell">
+    <a href="#overview" className="skip">Skip to overview</a>
+    <Sidebar active={active} onNavigate={navigate} onGuide={showGuide} sidebar={sidebar} filters={filters} onClose={closeMenu}
+      profile={company?.role} status={company ? company.status : report.error || failed ? 'Load failed' : report.data || report.empty ? 'Demo data loaded' : 'Loading…'}/>
+    <div className="workspace">
+      <GlobalHeader authorizedYears={company?.years} profile={company?.role} status={company?.status} onSessionAction={company?.logout ?? onSignIn} active={active} sidebar={sidebar} filters={filters} months={monthly.map(row => row.month)}
+        categories={mix.map(row => row.label)} failed={failed || !!report.error} loadedAt={loadedAt} mode={data?.mode}
+        onNavigate={navigate} onGuide={showGuide}/>
+      <main>
+        {company ? <>
+          <section id="overview" className="finance-heading"><div><span className="period">{company.name} · {company.role}</span>
+            <h1>Financial overview</h1>{company.period ? <p>FY {filters.year}–{String(filters.year + 1).slice(-2)} · {company.period.start} – {company.period.end} · {company.period.locked ? 'Locked' : 'Open'}</p>
+              : <p role="status">{company.status} {company.retry && <button onClick={company.retry}>Retry</button>}</p>}</div></section>
+          <div className="finance-grid"><section id="performance" className="finance-panel"><h2>Financial position</h2><p>Financial reporting is unavailable for this company.</p></section>
+          <section id="investigation" className="finance-panel"><h2>Ask LedgerHeart</h2><p>Company analysis is unavailable until company reporting is connected.</p></section></div>
+        </> : <>
+        {failed && <p role="alert" className="error-banner">Workspace overview unavailable. <button onClick={() => { setFailed(false); setAttempt(a => a + 1) }}>Retry overview</button></p>}
+        <FinancialHome report={report} year={filters.year} workspace={filters.workspace} quarter={quarter} setQuarter={setQuarter}/>
+        {(report.data || report.empty) ? <HomeIntelligence key={[filters.workspace, filters.year, quarter].join('-')} apiBase={apiBase} mode={data?.mode ?? null} year={filters.year} quarter={quarter} empty={!!report.empty || !!(report.data && !report.data.stock && !report.data.activity.length && !report.data.monthly.length)}/> : <section id="investigation" role="status">{report.error ? 'Intelligence unavailable while the report is offline.' : 'Waiting for the financial report…'}</section>}
+        </>}
+      </main>
     </div>
-  );
+    <dialog ref={guide} className="guide" aria-labelledby="guide-title" onClick={e=>{if(e.target===guide.current) guide.current.close()}}>
+      <div className="guide-inner"><div className="guide-heading"><span className="guide-icon"><Database size={21}/></span><button aria-label="Close dataset guide" onClick={()=>guide.current?.close()}><X size={19}/></button></div>
+        {company ? <><h2 id="guide-title">Company workspace</h2><p>Use the company and financial year selectors to view your authorized periods and their lock status.</p></> : <><h2 id="guide-title">Dataset guide</h2><p>This workspace uses synthetic retail data. The dashboard covers {dateRange(data)}.</p>
+        <dl>{sourceFiles.map(([label,file,desc])=><div key={label}><dt>{label}<code>{file}</code></dt><dd>{desc}</dd></div>)}</dl>
+        <div className="guide-note"><Activity size={16}/>Margin is profit divided by revenue. Order counts use unique order IDs.</div></>}
+      </div>
+    </dialog>
+  </div>
 }
-
-export default App;
