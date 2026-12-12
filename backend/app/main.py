@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI, Query
 from fastapi.responses import JSONResponse
 from backend.app.access import require_access
 from backend.app.core.routes import router as core_router
+from backend.app.masters.routes import router as master_router
 from sqlalchemy.exc import IntegrityError, OperationalError
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
@@ -27,6 +28,7 @@ load_dotenv()
 app = FastAPI(title="LedgerHeart API", dependencies=[Depends(require_access)])
 
 app.include_router(core_router)
+app.include_router(master_router)
 
 
 @app.exception_handler(IntegrityError)
