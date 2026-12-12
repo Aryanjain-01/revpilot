@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Activity, Database, X } from 'lucide-react'
+import BusinessMasters from './BusinessMasters'
 import FinancialHome from './FinancialHome'
 import { useFinancialHome } from './useFinancialHome'
 import GlobalHeader from './GlobalHeader'
 import { useWorkspaceFilters, type WorkspaceFilters } from './workspace'
 import Sidebar from './Sidebar'
 import { useSidebar } from './useSidebar'
-import { sectionOrder, type SectionId } from './navigation'
+import { isMasterSection, sectionOrder, type SectionId } from './navigation'
 import HomeIntelligence from './HomeIntelligence'
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
@@ -23,7 +24,7 @@ function dateRange(data: Overview | null) {
 }
 
 type CompanyContext = {
-  filters: WorkspaceFilters; name: string; role: string; years: number[]
+  mastersUrl: string; token: string; filters: WorkspaceFilters; name: string; role: string; years: number[]
   period?: { start: string; end: string; locked: boolean }
   status: string; retry?: () => void; logout: () => void
 }
@@ -32,6 +33,13 @@ export default function App({ company, onSignIn }: { company?: CompanyContext; o
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [active, setActive] = useState<SectionId>('overview')
+  const [hash, setHash] = useState(window.location.hash.slice(1))
+  useEffect(() => {
+    const changed = () => setHash(window.location.hash.slice(1))
+    window.addEventListener('hashchange', changed)
+    return () => window.removeEventListener('hashchange', changed)
+  }, [])
+  const master = company && isMasterSection(hash) ? hash : null
   const sidebar = useSidebar()
   const { setDrawerOpen } = sidebar
   const guestFilters = useWorkspaceFilters(data?.end_date)
@@ -83,14 +91,14 @@ export default function App({ company, onSignIn }: { company?: CompanyContext; o
   ]
   return <div className="shell">
     <a href="#overview" className="skip">Skip to overview</a>
-    <Sidebar active={active} onNavigate={navigate} onGuide={showGuide} sidebar={sidebar} filters={filters} onClose={closeMenu}
+    <Sidebar active={master ?? active} onNavigate={navigate} onGuide={showGuide} sidebar={sidebar} filters={filters} onClose={closeMenu}
       profile={company?.role} status={company ? company.status : report.error || failed ? 'Load failed' : report.data || report.empty ? 'Demo data loaded' : 'Loading…'}/>
     <div className="workspace">
-      <GlobalHeader authorizedYears={company?.years} profile={company?.role} status={company?.status} onSessionAction={company?.logout ?? onSignIn} active={active} sidebar={sidebar} filters={filters} months={monthly.map(row => row.month)}
+      <GlobalHeader authorizedYears={company?.years} profile={company?.role} status={company?.status} onSessionAction={company?.logout ?? onSignIn} active={master ?? active} sidebar={sidebar} filters={filters} months={monthly.map(row => row.month)}
         categories={mix.map(row => row.label)} failed={failed || !!report.error} loadedAt={loadedAt} mode={data?.mode}
         onNavigate={navigate} onGuide={showGuide}/>
       <main>
-        {company ? <>
+        {company && master ? <BusinessMasters key={master} section={master} base={company.mastersUrl} token={company.token}/> : company ? <>
           <section id="overview" className="finance-heading"><div><span className="period">{company.name} · {company.role}</span>
             <h1>Financial overview</h1>{company.period ? <p>FY {filters.year}–{String(filters.year + 1).slice(-2)} · {company.period.start} – {company.period.end} · {company.period.locked ? 'Locked' : 'Open'}</p>
               : <p role="status">{company.status} {company.retry && <button onClick={company.retry}>Retry</button>}</p>}</div></section>

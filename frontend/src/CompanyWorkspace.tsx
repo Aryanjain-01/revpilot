@@ -74,7 +74,7 @@ function CompanyPeriod({ company, companies, selectCompany, token, logout }: {
   const period = years?.find(item => item.year === selected)
   return <App company={{
     filters: { options: companies, workspace: company.id, setWorkspace: selectCompany, year: selected, setYear: select },
-    name: company.name, role: company.role, years: years?.map(y => y.year) ?? [], period,
+    mastersUrl: base + '/companies/' + company.id + '/masters', token, name: company.name, role: company.role, years: years?.map(y => y.year) ?? [], period,
     status: error || (period ? 'Company data loaded' : years ? 'No financial years configured.' : 'Loading financial years…'),
     retry: error ? () => { setError(''); retry(n => n + 1) } : undefined, logout,
   }}/>

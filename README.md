@@ -14,11 +14,12 @@ LedgerHeart, formerly RevPilot, is a business management prototype for Indian SM
 | Company workspace | Sign in from the normal dashboard to select an authorized company and inspect its financial years and lock status. The core API supports memberships, roles, company settings, document numbering and audit history. |
 | Static demo | The build script packages public sample data and deterministic analysis for a static host. Company sign-in is disabled in this build. |
 
-## Unfinished modules and missing data
+## Business masters and unfinished modules
 
 - Company financial reporting and company AI analysis are pending. Signed-in users can inspect their authorized periods. Financial widgets and insights use the separate demo workspace.
 - Cash and bank balances, cash flows, receivables, payables, ageing and overdue-payment alerts need accounting and settlement records. The demo labels unsupported metrics as unavailable.
-- Sales, purchases, inventory management, customers, suppliers, accounting, banking and expenses have no end-user transaction screens. Posting and reversal services are backend foundations.
+- Signed-in users can manage customers, suppliers, products, services, categories, brands, units, conversions, warehouses, stock locations, GST tax masters and the chart of accounts. Inventory and Accounting open their master registers.
+- Invoices, purchases, opening balances, operational inventory movements, banking and expenses have no end-user transaction screens. Posting and reversal services are backend foundations.
 - Standalone reports, forecasting, integrations, settings screens, the notification feed and quick-create actions are unfinished.
 
 ## Requirements

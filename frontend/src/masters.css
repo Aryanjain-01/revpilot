@@ -1,0 +1,15 @@
+.master-page { display:grid; gap:var(--space-4); min-width:0 }
+.master-panel { min-width:0; overflow-x:auto }
+.master-toolbar,.master-fields { display:flex; gap:var(--space-3); flex-wrap:wrap; align-items:end; margin-block:var(--space-3) }
+.master-page label { display:grid; gap:var(--space-1); color:var(--text) }
+.master-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)) }
+.master-panel table { width:100%; text-align:left; border-collapse:collapse }
+.master-panel td,.master-panel th { border-bottom:1px solid var(--border); padding:var(--space-2); overflow-wrap:anywhere }
+.master-page button,.master-page textarea { background:var(--surface); color:var(--primary-hover); border:1px solid var(--border); padding:var(--space-2); border-radius:var(--radius-control); font:inherit }
+.master-page button:disabled { opacity:.55 }
+.master-panel dd { margin:0; overflow-wrap:anywhere }
+.master-panel dt { color:var(--text-secondary) }
+.master-panel dl { display:grid; gap:var(--space-2) }
+.master-page { grid-template-columns:minmax(0,1fr) }
+.master-page > .master-panel { grid-column:1 }
+.master-fields label,.master-fields input,.master-fields textarea,.master-fields select { min-width:0; max-width:100% }

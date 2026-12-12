@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { CircleUserRound, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { navigation, type SectionId } from './navigation'
+import { workspaceNavigation, type SectionId } from './navigation'
 import { WorkspacePicker } from './WorkspacePicker'
 import type { useSidebar } from './useSidebar'
 import type { WorkspaceFilters } from './workspace'
@@ -47,7 +47,7 @@ export default function Sidebar({ active, onNavigate, onGuide, sidebar, filters,
     </div>
     <WorkspacePicker {...filters}/>
     <nav className="sidebar-nav" aria-label="Main navigation">
-      {navigation.map(group => <section key={group.label} className="side-group" aria-label={group.label}>
+      {workspaceNavigation(profile !== 'Guest profile').map(group => <section key={group.label} className="side-group" aria-label={group.label}>
         <h2 className="side-label side-copy">{group.label}</h2>
         {group.entries.map(entry => {
           const planned = entry.kind === 'planned'

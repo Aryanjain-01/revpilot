@@ -6,7 +6,14 @@ import {
 import type { LucideIcon } from 'lucide-react'
 
 export const sectionOrder = ['overview', 'performance', 'investigation'] as const
-export type SectionId = typeof sectionOrder[number]
+export const masterEntries = {
+  customers: 'Customers', suppliers: 'Suppliers', products: 'Inventory', accounts: 'Accounting',
+} as const
+export type MasterSection = keyof typeof masterEntries
+export type SectionId = typeof sectionOrder[number] | MasterSection
+export function isMasterSection(id: string): id is MasterSection {
+  return Object.hasOwn(masterEntries, id)
+}
 type Entry = { label: string; Icon: LucideIcon } & (
   | { kind: 'section'; id: SectionId }
   | { kind: 'guide' | 'planned' }
@@ -44,6 +51,15 @@ export const navigation: { label: string; entries: Entry[] }[] = [
   ] },
 ]
 
+export function workspaceNavigation(company: boolean) {
+  if (!company) return navigation
+  return navigation.map(group => ({ ...group, entries: group.entries.map((entry): Entry => {
+    const match = Object.entries(masterEntries).find(([,label]) => label === entry.label)
+    return match ? { ...entry, kind: 'section', id: match[0] as MasterSection } : entry
+  }) }))
+}
+
 export function sectionLabel(id: SectionId) {
+  if (isMasterSection(id)) return masterEntries[id]
   return navigation.flatMap(group => group.entries).find(entry => entry.kind === 'section' && entry.id === id)?.label
 }

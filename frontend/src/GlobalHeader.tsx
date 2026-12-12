@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Bell, ChevronRight, CircleUserRound, Database, PanelLeft, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import type { useSidebar } from './useSidebar'
 import { BrandMark } from './Sidebar'
-import { navigation, sectionLabel, type SectionId } from './navigation'
+import { workspaceNavigation, sectionLabel, type SectionId } from './navigation'
 import { FinancialYearPicker } from './FinancialYearPicker'
 import { WorkspacePicker } from './WorkspacePicker'
 import { financialYearStart, hosted, type WorkspaceFilters } from './workspace'
@@ -57,7 +57,7 @@ export default function GlobalHeader({ authorizedYears, profile, status, onSessi
   const [currentYear] = useState(filters.year)
   const years = authorizedYears ?? [...new Set([currentYear, currentYear - 1, ...months.map(financialYearStart)])].sort((a, b) => b - a)
   const matches = (label: string) => label.toLowerCase().includes(query.trim().toLowerCase())
-  const pages = navigation.flatMap(group => group.entries).filter(entry => entry.kind !== 'planned' && matches(entry.label))
+  const pages = workspaceNavigation(!!profile).flatMap(group => group.entries).filter(entry => entry.kind !== 'planned' && matches(entry.label))
   const records = categories.map((label, index) => ({ label, index })).filter(record => matches(record.label))
   const expanded = sidebar.mobile ? sidebar.drawerOpen : !sidebar.collapsed
   return <header className="global-header">
